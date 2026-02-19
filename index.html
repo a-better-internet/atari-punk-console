@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Atari Punk Console</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atari Punk Console - Heavy Sixer Deluxe</title>
+    <!-- Michroma for 70s Hardware Look, VT323 for Digital Screen -->
+    <link href="https://fonts.googleapis.com/css2?family=Michroma&family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1977 HARDWARE PALETTE --- */
+        :root {
+            --cx-black: #1a1a1a;
+            --cx-ribs: #111;
+            --cx-orange: #d35400;
+            --cx-yellow: #f1c40f;
+            --cx-wood-base: #5d4037;
+            --cx-wood-grain: #3e2723;
+            --cx-chrome: #bdc3c7;
+            --cx-panel-grey: #2c3e50;
+            --knob-size: 80px;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f0f0f;
+            font-family: 'Michroma', sans-serif;
+            color: #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- CHASSIS ARCHITECTURE --- */
+        .console-unit {
+            width: 95vw;
+            max-width: 1100px;
+            background: #000;
+            border-radius: 4px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            border-bottom: 12px solid #050505;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* --- TOP VENTILATION --- */
+        .vent-array {
+            height: 50px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--cx-ribs),
+                var(--cx-ribs) 4px,
+                var(--cx-black) 4px,
+                var(--cx-black) 12px
+            );
+            border-bottom: 2px solid #333;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .vent-title {
+            background: #000;
+            padding: 5px 15px;
+            border: 1px solid #333;
+            font-size: 0.8rem;
+            color: #555;
+            letter-spacing: 2px;
+        }
+
+        /* --- MAIN DECK --- */
+        .deck-surface {
+            display: flex;
+            flex-direction: row;
+            background: #1a1a1a;
+            padding: 0;
+            min-height: 440px; 
+        }
+
+        /* --- WOODGRAIN FRONT PANEL --- */
+        .wood-baffle {
+            width: 100%;
+            height: 100px; /* Increased height to fix text cutoff */
+            background: 
+                linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.4)),
+                repeating-linear-gradient(
+                    45deg,
+                    var(--cx-wood-base),
+                    var(--cx-wood-base) 10px,
+                    var(--cx-wood-grain) 12px,
+                    var(--cx-wood-base) 20px
+                );
+            border-top: 4px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            border-bottom: 4px solid #000;
+            padding: 0 40px;
+        }
+
+        /* --- CONTROL ZONES --- */
+        .control-zone {
+            flex: 1;
+            padding: 20px;
+            position: relative;
+            border-right: 2px solid #111;
+            background: radial-gradient(circle at center, #222 0%, #1a1a1a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .control-zone:last-child {
+            border-right: none;
+        }
+
+        .zone-label {
+            color: var(--cx-orange);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--cx-orange);
+            padding-bottom: 2px;
+            text-align: center;
+        }
+
+        /* --- KNOBS --- */
+        .knob-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .knob-outer {
+            width: var(--knob-size);
+            height: var(--knob-size);
+            border-radius: 50%;
+            background: conic-gradient(from 180deg, #111, #333, #111);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: ns-resize;
+            border: 2px solid #000;
+        }
+        
+        .knob-outer.small {
+            width: 60px;
+            height: 60px;
+        }
+
+        .knob-inner {
+            width: 70%;
+            height: 70%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #444, #111);
+            position: relative;
+            pointer-events: none;
+            transform: rotate(-135deg);
+        }
+
+        .knob-line {
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            width: 4px;
+            height: 40%;
+            background: var(--cx-orange);
+            transform: translateX(-50%);
+            box-shadow: 0 0 5px var(--cx-orange);
+        }
+
+        .param-text {
+            margin-top: 8px;
+            font-family: 'VT323', monospace;
+            font-size: 1.1rem;
+            color: var(--cx-yellow);
+        }
+
+        /* --- METAL SWITCH PANEL (Bottom) --- */
+        .switch-bank {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start; /* Align to top to allow text room below */
+        }
+        
+        .switch-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .switch-housing {
+            width: 30px;
+            height: 50px;
+            background: #000;
+            border: 1px solid #444; /* Chrome bezel */
+            position: relative;
+            cursor: pointer;
+            margin-bottom: 8px; /* More space between switch and text */
+        }
+
+        .switch-lever {
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(to right, #ccc, #fff, #ccc); /* Chrome */
+            position: absolute;
+            bottom: 0;
+            border-top: 1px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            transition: all 0.15s ease-out;
+        }
+
+        .switch-housing.active .switch-lever {
+            bottom: 50%;
+            background: linear-gradient(to right, #999, #ddd, #999);
+        }
+        
+        .switch-label {
+            font-size: 0.6rem;
+            color: #aaa;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        /* --- CV & JACKS --- */
+        .cv-section {
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .cv-socket-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .jack-socket {
+            width: 20px;
+            height: 20px;
+            background: #222;
+            border-radius: 50%;
+            border: 3px solid #888;
+            box-shadow: inset 0 0 4px #000;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .jack-socket::after {
+            content:''; position:absolute; top:50%; left:50%; width:6px; height:6px; background:#000; transform:translate(-50%,-50%); border-radius:50%;
+        }
+
+        select.retro-select {
+            background: #111;
+            color: var(--cx-yellow);
+            border: 1px solid #444;
+            font-family: 'VT323', monospace;
+            font-size: 0.9rem;
+            padding: 4px;
+            width: 100%;
+            text-transform: uppercase;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* --- SCREEN --- */
+        .crt-bezel {
+            width: 100%;
+            background: #0a0a0a;
+            border: 6px solid #222;
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 0 15px #000;
+            position: relative;
+        }
+        
+        /* CRT Glass Reflection */
+        .crt-bezel::before {
+            content: "";
+            position: absolute;
+            top:0; left:0; right:0; bottom:0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%);
+            pointer-events: none;
+            z-index: 5;
+            border-radius: 6px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 90px;
+            background: #000;
+            filter: blur(0.5px) contrast(1.3) brightness(1.2);
+        }
+
+        /* --- SLIDERS --- */
+        .slider-group {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        .fader-track {
+            width: 100%;
+            height: 8px;
+            background: #000;
+            border: 1px solid #333;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            position: absolute;
+            top: -6px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px; /* Square slider */
+            background: var(--cx-orange);
+            border: 2px solid #000;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .mini-label {
+            font-size: 0.6rem;
+            color: #777;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* --- RECORDER STATUS --- */
+        .rec-light {
+            width: 10px; height: 10px; border-radius: 50%; background: #300; border: 1px solid #000;
+            margin-right: 5px; transition: background 0.2s;
+        }
+        .rec-light.active { background: #f00; box-shadow: 0 0 10px #f00; }
+        
+        .keyboard-hint {
+            position: absolute;
+            bottom: 5px;
+            right: 10px;
+            font-size: 0.7rem;
+            color: #444;
+            font-family: monospace;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="console-unit">
+    <div class="vent-array">
+        <div class="vent-title">HEAVY SIXER MODEL CX-2600</div>
+    </div>
+
+    <div class="deck-surface">
+        
+        <!-- ZONE 1: OSCILLATOR 1 -->
+        <div class="control-zone">
+            <span class="zone-label">OSCILLATOR 1 (FREQ)</span>
+            
+            <div class="knob-wrapper">
+                <div class="knob-outer" id="knob-freq">
+                    <div class="knob-inner" id="inner-freq"><div class="knob-line"></div></div>
+                </div>
+                <div class="param-text" id="val-freq">440Hz</div>
+            </div>
+
+            <div class="cv-section">
+                <div class="mini-label">CV INPUT 1</div>
+                <div class="cv-socket-row">
+                    <div class="jack-socket"></div>
+                    <select class="retro-select" id="cv1-select">
+                        <option value="0">OFF</option>
+                        <option value="1">LFO SINE</option>
+                        <option value="2">LFO SQUARE</option>
+                        <option value="3">ADSR ZAP</option>
+                        <option value="11">BROWNIAN</option> <!-- New -->
+                        <option value="6">SEQUENCER</option>
+                    </select>
+                </div>
+            </div>
+            <div class="keyboard-hint">[A-K] KEYS TO PLAY</div>
+        </div>
+
+        <!-- ZONE 2: TONE & DELAY -->
+        <div class="control-zone" style="background: radial-gradient(circle at center, #252525 0%, #151515 100%);">
+            <span class="zone-label">TONE & ECHO</span>
+            
+            <div style="display: flex; gap: 20px;">
+                <div class="knob-wrapper">
+                    <div class="knob-outer small" id="knob-tone">
+                        <div class="knob-inner" id="inner-tone"><div class="knob-line"></div></div>
+                    </div>
+                    <div class="param-text" style="font-size: 0.9rem">FILTER</div>
+                </div>
+
+                <div class="knob-wrapper">
+                    <div class="knob-outer small" id="knob-delay">
+                        <div class="knob-inner" id="inner-delay"><div class="knob-line"></div></div>
+                    </div>
+                    <div class="param-text" style="font-size: 0.9rem">DELAY</div>
+                </div>
+            </div>
+
+            <div class="slider-group" style="margin-top: auto;">
+                 <div class="mini-label"><span>ECHO FEEDBACK</span><span>HIGH</span></div>
+                 <div class="fader-track">
+                     <input type="range" id="slider-feedback" min="0" max="0.9" step="0.05" value="0.4">
+                 </div>
+            </div>
+        </div>
+
+        <!-- ZONE 3: MASTER & VISUALS -->
+        <div class="control-zone" style="flex: 1.4;">
+            <div class="crt-bezel">
+                <canvas id="scope"></canvas>
+            </div>
+            
+            <!-- INSTABILITY CONTROL -->
+            <div class="slider-group">
+                <div class="mini-label"><span style="color:#d35400">INSTABILITY</span><span>WARBLE</span></div>
+                <div class="fader-track">
+                    <input type="range" id="slider-drift" min="0" max="1" step="0.01" value="0.0">
+                </div>
+            </div>
+
+            <div class="slider-group">
+                <div class="mini-label"><span>BIT CRUSHER</span><span>DESTROY</span></div>
+                <div class="fader-track">
+                    <input type="range" id="slider-bits" min="1" max="8" step="0.1" value="8">
+                </div>
+            </div>
+
+             <div class="slider-group">
+                <div class="mini-label"><span>SAMPLE RATE</span><span>LOW</span></div>
+                <div class="fader-track">
+                    <input type="range" id="slider-srr" min="1" max="50" step="0.5" value="1">
+                </div>
+            </div>
+        </div>
+
+        <!-- ZONE 4: OSCILLATOR 2 -->
+        <div class="control-zone">
+            <span class="zone-label">OSCILLATOR 2 (WIDTH)</span>
+            
+            <div class="knob-wrapper">
+                <div class="knob-outer" id="knob-pulse">
+                    <div class="knob-inner" id="inner-pulse"><div class="knob-line"></div></div>
+                </div>
+                <div class="param-text" id="val-pulse">20%</div>
+            </div>
+
+            <div class="cv-section">
+                <div class="mini-label">CV INPUT 2</div>
+                <div class="cv-socket-row">
+                    <div class="jack-socket"></div>
+                    <select class="retro-select" id="cv2-select">
+                        <option value="0">OFF</option>
+                        <option value="1">LFO SINE</option>
+                        <option value="2">LFO SQUARE</option>
+                        <option value="5">AUDIO FM</option>
+                        <option value="11">BROWNIAN</option> <!-- New -->
+                        <option value="10">GATE</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SWITCH BANK PANEL -->
+    <div class="wood-baffle">
+        <div class="switch-bank">
+             <!-- ECHO SWITCH -->
+            <div class="switch-unit">
+                <div class="switch-housing" id="sw-echo">
+                    <div class="switch-lever"></div>
+                </div>
+                <div class="switch-label">ECHO</div>
+            </div>
+            
+            <!-- NEW: SPATIAL SWITCH -->
+            <div class="switch-unit">
+                <div class="switch-housing" id="sw-spatial">
+                    <div class="switch-lever"></div>
+                </div>
+                <div class="switch-label">PANNER</div>
+            </div>
+
+             <!-- REC SWITCH -->
+             <div class="switch-unit">
+                <div class="switch-housing" id="sw-rec">
+                    <div class="switch-lever"></div>
+                </div>
+                <div class="switch-label" style="display:flex; align-items:center;">
+                    <div class="rec-light" id="rec-led"></div> REC
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: right; color: #888; font-size: 0.8rem; font-family:'Michroma'; border: 2px solid #555; padding: 5px 10px; background: #000;">
+            ATARI PUNK CONSOLE
+        </div>
+
+        <div class="switch-bank">
+            <div class="switch-unit">
+                <div class="switch-housing" id="power-switch">
+                    <div class="switch-lever"></div>
+                </div>
+                <div class="switch-label" style="color: var(--cx-orange)">POWER</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * APC DELUXE ENGINE v3
+ * Features: Dual 556 Logic, Resonant Filter, Delay Line, Recorder, Instability
+ * New Features: Brownian Spatial Panner, Brownian CV Source
+ */
+
+const processorCode = `
+class APCProcessor extends AudioWorkletProcessor {
+    static get parameterDescriptors() {
+        return [
+            { name: 'astableFreq', defaultValue: 440 },
+            { name: 'pulseWidth', defaultValue: 0.002 },
+            { name: 'bitDepth', defaultValue: 32 },
+            { name: 'srr', defaultValue: 1 },
+            { name: 'drift', defaultValue: 0 }
+        ];
+    }
+
+    constructor() {
+        super();
+        this.phase = 0;
+        this.monoActive = false;
+        this.monoTimer = 0;
+        this.srrCounter = 0;
+        this.srrSample = 0;
+        this.slop = 0; 
+    }
+
+    process(inputs, outputs, parameters) {
+        const output = outputs[0];
+        const channel = output[0];
+        
+        // Parameter Arrays
+        const freqP = parameters.astableFreq;
+        const widthP = parameters.pulseWidth;
+        const bitsP = parameters.bitDepth;
+        const srrP = parameters.srr;
+        const driftP = parameters.drift;
+        
+        const fC = freqP.length === 1;
+        const wC = widthP.length === 1;
+        const bC = bitsP.length === 1;
+        const sC = srrP.length === 1;
+        const dC = driftP.length === 1;
+
+        for (let i = 0; i < channel.length; i++) {
+            const freq = fC ? freqP[0] : freqP[i];
+            const width = wC ? widthP[0] : widthP[i];
+            const bits = bC ? bitsP[0] : bitsP[i];
+            const srr = sC ? srrP[0] : srrP[i];
+            const drift = dC ? driftP[0] : driftP[i];
+
+            // Instability / Slop
+            this.slop += (Math.random() - 0.5) * 0.05;
+            this.slop *= 0.999;
+            const driftFactor = 1 + (this.slop * drift * 0.05);
+            const effectiveFreq = freq * driftFactor;
+
+            // Astable
+            this.phase += effectiveFreq / sampleRate;
+            let trigger = false;
+            if (this.phase >= 1.0) {
+                this.phase -= 1.0;
+                trigger = true;
+            }
+
+            // Monostable
+            const dt = 1/sampleRate;
+            if (this.monoActive) {
+                this.monoTimer -= dt;
+                if (this.monoTimer <= 0) this.monoActive = false;
+            } else if (trigger) {
+                this.monoActive = true;
+                this.monoTimer = Math.max(0.0001, width);
+            }
+
+            let signal = this.monoActive ? 0.7 : -0.7;
+
+            // Damage
+            this.srrCounter++;
+            if (this.srrCounter >= srr) {
+                this.srrCounter = 0;
+                if (bits < 32) {
+                    const steps = Math.pow(2, bits);
+                    let n = (signal + 1) / 2;
+                    n = Math.floor(n * steps) / steps;
+                    this.srrSample = (n * 2) - 1;
+                } else {
+                    this.srrSample = signal;
+                }
+            }
+            channel[i] = this.srrSample;
+        }
+        return true;
+    }
+}
+registerProcessor('apc-processor', APCProcessor);
+`;
+
+// Global State
+let audioCtx;
+let apcNode, filterNode, delayNode, feedbackNode, masterGain, analyser, pannerNode, pannerGain;
+let mediaRecorder, chunks = [];
+let isPlaying = false;
+let echoActive = false;
+let spatialActive = false;
+let isRecording = false;
+
+// CV & Control State
+let cvNodes1 = [], cvNodes2 = [];
+let baseFreq = 0.5, basePulse = 0.5;
+let baseTone = 1.0, baseDelayTime = 0.3, baseFeedback = 0.4;
+let keyboardOverride = null;
+
+const FREQ_RANGE = { min: 40, max: 2000 };
+const PULSE_RANGE = { min: 0.0005, max: 0.012 };
+
+const KEY_MAP = {
+    'a': 130.81, 'w': 155.56, 's': 174.61, 'e': 196.00, 'd': 233.08, 
+    'f': 261.63, 't': 311.13, 'g': 349.23, 'y': 392.00, 'h': 466.16, 
+    'j': 523.25, 'k': 622.25
+};
+
+async function initAudio() {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const blob = new Blob([processorCode], { type: 'application/javascript' });
+    await audioCtx.audioWorklet.addModule(URL.createObjectURL(blob));
+
+    // Core Nodes
+    apcNode = new AudioWorkletNode(audioCtx, 'apc-processor');
+    filterNode = audioCtx.createBiquadFilter();
+    delayNode = audioCtx.createDelay(1.0);
+    feedbackNode = audioCtx.createGain();
+    masterGain = audioCtx.createGain();
+    analyser = audioCtx.createAnalyser();
+    
+    // Brownian Panner Setup
+    pannerNode = audioCtx.createStereoPanner();
+    
+    // Create Brownian source for panning (White Noise -> LP Filter -> Gain -> PanParam)
+    // Using buffer source for efficiency as per PDF "Static Generation"
+    const bufferSize = audioCtx.sampleRate * 4; // 4 seconds loop
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    
+    const panNoise = audioCtx.createBufferSource();
+    panNoise.buffer = buffer;
+    panNoise.loop = true;
+    
+    const panFilter = audioCtx.createBiquadFilter();
+    panFilter.type = 'lowpass';
+    panFilter.frequency.value = 0.5; // Very slow drift
+    
+    pannerGain = audioCtx.createGain();
+    pannerGain.gain.value = 0; // Controlled by switch
+    
+    panNoise.connect(panFilter).connect(pannerGain).connect(pannerNode.pan);
+    panNoise.start();
+
+    // Filter Settings
+    filterNode.type = 'lowpass';
+    filterNode.Q.value = 6;
+
+    // Routing
+    const wetGain = audioCtx.createGain();
+    wetGain.gain.value = 0;
+
+    apcNode.connect(filterNode);
+    filterNode.connect(pannerNode); // Dry path now goes through panner
+    
+    // Echo path
+    filterNode.connect(delayNode);
+    delayNode.connect(feedbackNode);
+    feedbackNode.connect(delayNode);
+    
+    delayNode.connect(wetGain);
+    wetGain.connect(pannerNode); // Wet path also goes through panner
+
+    pannerNode.connect(masterGain);
+    masterGain.connect(analyser);
+    masterGain.connect(audioCtx.destination);
+    
+    // Recorder
+    const dest = audioCtx.createMediaStreamDestination();
+    masterGain.connect(dest);
+    mediaRecorder = new MediaRecorder(dest.stream);
+    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+    mediaRecorder.onstop = e => {
+        const blob = new Blob(chunks, { 'type' : 'audio/ogg; codecs=opus' });
+        chunks = [];
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'atari-jam.ogg';
+        a.click();
+    };
+
+    delayNode.outputGain = wetGain;
+    masterGain.gain.value = 0;
+    updateAudioParams();
+    drawScope();
+}
+
+function updateAudioParams() {
+    if (!apcNode) return;
+    const t = audioCtx.currentTime;
+
+    let targetFreq = keyboardOverride || (FREQ_RANGE.min * Math.pow(FREQ_RANGE.max / FREQ_RANGE.min, baseFreq));
+    apcNode.parameters.get('astableFreq').setTargetAtTime(targetFreq, t, 0.05);
+
+    let targetPulse = PULSE_RANGE.min + (basePulse * (PULSE_RANGE.max - PULSE_RANGE.min));
+    apcNode.parameters.get('pulseWidth').setTargetAtTime(targetPulse, t, 0.05);
+
+    let cutoff = 100 * Math.pow(8000/100, baseTone);
+    filterNode.frequency.setTargetAtTime(cutoff, t, 0.1);
+
+    let dTime = 0.05 + (baseDelayTime * 0.75);
+    delayNode.delayTime.setTargetAtTime(dTime, t, 0.1);
+    
+    feedbackNode.gain.setTargetAtTime(baseFeedback, t, 0.1);
+    delayNode.outputGain.gain.setTargetAtTime(echoActive ? 0.6 : 0, t, 0.1);
+    
+    // Panning Strength (Brownian Depth)
+    pannerGain.gain.setTargetAtTime(spatialActive ? 0.8 : 0, t, 0.5);
+}
+
+// --- CV SOURCES ---
+function createSource(type) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    let nodes = [osc, gain];
+    
+    switch(parseInt(type)) {
+        case 1: osc.type = 'sine'; osc.frequency.value = 4; break;
+        case 2: osc.type = 'square'; osc.frequency.value = 8; break;
+        case 3: osc.type = 'sawtooth'; osc.frequency.value = 2; break;
+        case 4: // S&H / Noise
+             const bSize = audioCtx.sampleRate;
+             const buf = audioCtx.createBuffer(1, bSize, audioCtx.sampleRate);
+             const d = buf.getChannelData(0);
+             for(let i=0; i<bSize; i++) d[i] = Math.random()*2-1;
+             const n = audioCtx.createBufferSource(); n.buffer = buf; n.loop = true;
+             const f = audioCtx.createBiquadFilter(); f.frequency.value = 5;
+             n.connect(f).connect(gain);
+             nodes = [n,f,gain]; n.start(); return {out:gain, nodes};
+        case 5: osc.frequency.value = 110; break;
+        case 6: osc.type = 'square'; osc.frequency.value = 4; break;
+        case 11: // BROWNIAN (Fluctuating Band-Limited Noise)
+             const bSize2 = audioCtx.sampleRate * 2;
+             const buf2 = audioCtx.createBuffer(1, bSize2, audioCtx.sampleRate);
+             const d2 = buf2.getChannelData(0);
+             for(let i=0; i<bSize2; i++) d2[i] = Math.random()*2-1;
+             const n2 = audioCtx.createBufferSource(); n2.buffer = buf2; n2.loop = true;
+             const f2 = audioCtx.createBiquadFilter(); 
+             f2.type = 'lowpass';
+             f2.frequency.value = 2; // Very Low frequency cutoff for random walk feel
+             n2.connect(f2).connect(gain);
+             nodes = [n2,f2,gain]; n2.start(); return {out:gain, nodes};
+        case 10: osc.type = 'square'; osc.frequency.value = 12; break;
+    }
+    osc.start(); osc.connect(gain);
+    return {out:gain, nodes};
+}
+
+function updateCV(idx) {
+    if (!apcNode) return;
+    const val = document.getElementById(idx === 1 ? 'cv1-select' : 'cv2-select').value;
+    const store = idx === 1 ? cvNodes1 : cvNodes2;
+    const param = idx === 1 ? apcNode.parameters.get('astableFreq') : apcNode.parameters.get('pulseWidth');
+    
+    store.forEach(n=>{ try{n.stop()}catch(e){}; try{n.disconnect()}catch(e){} });
+    store.length = 0;
+    if(val === "0") return;
+
+    const src = createSource(val);
+    let depth = idx === 1 ? 500 : 0.005; 
+    
+    // Tune depths
+    if (val === '5') depth = idx === 1 ? 1000 : 0.001; 
+    if (val === '11') depth = idx === 1 ? 800 : 0.008; // Brownian needs wide range
+    
+    src.out.gain.value = depth;
+    src.out.connect(param);
+    if(idx===1) cvNodes1 = src.nodes; else cvNodes2 = src.nodes;
+}
+
+// --- CONTROLS ---
+
+function setupKnob(elId, innerId, varName) {
+    let startY, startVal;
+    const el = document.getElementById(elId);
+    const inner = document.getElementById(innerId);
+    
+    el.addEventListener('mousedown', e => {
+        startY = e.clientY;
+        if(varName === 'freq') startVal = baseFreq;
+        if(varName === 'pulse') startVal = basePulse;
+        if(varName === 'tone') startVal = baseTone;
+        if(varName === 'delay') startVal = baseDelayTime;
+        document.body.style.cursor = 'ns-resize';
+        
+        const move = e2 => {
+            let delta = startY - e2.clientY;
+            let val = Math.max(0, Math.min(1, startVal + delta * 0.005));
+            
+            if(varName === 'freq') baseFreq = val;
+            if(varName === 'pulse') basePulse = val;
+            if(varName === 'tone') baseTone = val;
+            if(varName === 'delay') baseDelayTime = val;
+            
+            inner.style.transform = `rotate(${-135 + val*270}deg)`;
+            updateAudioParams();
+            
+            if(varName === 'freq') document.getElementById('val-freq').innerText = Math.round(FREQ_RANGE.min * Math.pow(FREQ_RANGE.max/FREQ_RANGE.min, val)) + "Hz";
+            if(varName === 'pulse') document.getElementById('val-pulse').innerText = Math.round(val*100) + "%";
+        };
+        
+        const up = () => {
+            window.removeEventListener('mousemove', move);
+            window.removeEventListener('mouseup', up);
+            document.body.style.cursor = 'default';
+        };
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', up);
+    });
+}
+
+setupKnob('knob-freq', 'inner-freq', 'freq');
+setupKnob('knob-pulse', 'inner-pulse', 'pulse');
+setupKnob('knob-tone', 'inner-tone', 'tone');
+setupKnob('knob-delay', 'inner-delay', 'delay');
+
+window.addEventListener('keydown', e => {
+    if(KEY_MAP[e.key] && !e.repeat) {
+        keyboardOverride = KEY_MAP[e.key];
+        updateAudioParams();
+        document.querySelector('.control-zone').style.boxShadow = "inset 0 0 20px #222";
+    }
+});
+window.addEventListener('keyup', e => {
+    if(KEY_MAP[e.key]) {
+        keyboardOverride = null;
+        updateAudioParams();
+        document.querySelector('.control-zone').style.boxShadow = "none";
+    }
+});
+
+// Switches
+document.getElementById('power-switch').addEventListener('click', async function() {
+    if(!audioCtx) await initAudio();
+    if(audioCtx.state === 'suspended') await audioCtx.resume();
+    isPlaying = !isPlaying;
+    this.classList.toggle('active');
+    
+    if(isPlaying) {
+        masterGain.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.1);
+        drawScope();
+    } else {
+        masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
+    }
+});
+
+document.getElementById('sw-echo').addEventListener('click', function() {
+    echoActive = !echoActive;
+    this.classList.toggle('active');
+    updateAudioParams();
+});
+
+document.getElementById('sw-spatial').addEventListener('click', function() {
+    if(!pannerGain) return;
+    spatialActive = !spatialActive;
+    this.classList.toggle('active');
+    updateAudioParams();
+});
+
+document.getElementById('sw-rec').addEventListener('click', function() {
+    if(!mediaRecorder) return;
+    isRecording = !isRecording;
+    this.classList.toggle('active');
+    document.getElementById('rec-led').classList.toggle('active');
+    
+    if(isRecording) {
+        chunks = [];
+        mediaRecorder.start();
+    } else {
+        mediaRecorder.stop();
+    }
+});
+
+document.getElementById('cv1-select').addEventListener('change', () => updateCV(1));
+document.getElementById('cv2-select').addEventListener('change', () => updateCV(2));
+
+document.getElementById('slider-drift').addEventListener('input', e => {
+    if(apcNode) apcNode.parameters.get('drift').setValueAtTime(parseFloat(e.target.value), audioCtx.currentTime);
+});
+
+document.getElementById('slider-bits').addEventListener('input', e => {
+    if(apcNode) {
+        const val = parseFloat(e.target.value);
+        const bits = 32 - ((val-1) * 4.2);
+        apcNode.parameters.get('bitDepth').setValueAtTime(bits <= 2 ? 1 : bits, audioCtx.currentTime);
+    }
+});
+document.getElementById('slider-srr').addEventListener('input', e => {
+    if(apcNode) apcNode.parameters.get('srr').setValueAtTime(parseFloat(e.target.value), audioCtx.currentTime);
+});
+document.getElementById('slider-feedback').addEventListener('input', e => {
+    baseFeedback = parseFloat(e.target.value);
+    updateAudioParams();
+});
+
+const cvs = document.getElementById('scope');
+const ctx = cvs.getContext('2d');
+function drawScope() {
+    if(!isPlaying) return;
+    requestAnimationFrame(drawScope);
+    const w = cvs.width = cvs.clientWidth;
+    const h = cvs.height = cvs.clientHeight;
+    const buf = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteTimeDomainData(buf);
+    
+    ctx.clearRect(0,0,w,h);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#0f0';
+    ctx.shadowBlur = 5;
+    ctx.shadowColor = '#0f0';
+    ctx.beginPath();
+    
+    const slice = w * 1.0 / buf.length;
+    let x = 0;
+    for(let i=0; i<buf.length; i++) {
+        const v = buf[i] / 128.0;
+        const y = v * h/2;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        x += slice;
+    }
+    ctx.stroke();
+}
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
